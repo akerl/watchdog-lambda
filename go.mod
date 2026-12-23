@@ -1,11 +1,11 @@
 module github.com/akerl/watchdog-lambda
 
-go 1.20
+go 1.26
 
 require (
 	github.com/akerl/go-lambda v0.6.0
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.38.5
-	github.com/slack-go/slack v0.12.3
+	github.com/slack-go/slack v0.36.0
 )
 
 require (
@@ -28,6 +28,6 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sts v1.19.0 // indirect
 	github.com/aws/smithy-go v1.14.2 // indirect
 	github.com/ghodss/yaml v1.0.0 // indirect
-	github.com/gorilla/websocket v1.4.2 // indirect
+	github.com/gorilla/websocket v1.5.3 // indirect
 	gopkg.in/yaml.v2 v2.2.8 // indirect
 )
