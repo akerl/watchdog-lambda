@@ -1,3 +1,4 @@
+// watchdog-lambda monitors and alerts if something stops checking in
 package main
 
 import (
@@ -37,17 +38,19 @@ func handleCheck(r events.Request) (events.Response, error) {
 	params := events.Params{Request: &r}
 	bucketName := params.Lookup("bucket")
 	requestKeyPath := strings.TrimPrefix(r.Path, "/")
-	stamp := time.Now().Unix()
+	stampSeconds := time.Now().Unix()
 
-	err := s3.PutObject(bucketName, requestKeyPath, fmt.Sprintf("%d", stamp))
+	err := s3.PutObject(
+		bucketName, requestKeyPath, fmt.Sprintf("%d", stampSeconds))
 	if err != nil {
 		fmt.Printf("%s", err)
 		return events.Fail("failed to write object")
 	}
 
-	return events.Succeed(fmt.Sprintf("check updated: %d", stamp))
+	return events.Succeed(fmt.Sprintf("check updated: %d", stampSeconds))
 }
 
+//revive:disable-next-line:cognitive-complexity
 func handleScan(r events.Request) (events.Response, error) {
 	params := events.Params{Request: &r}
 	bucketName := params.Lookup("bucket")
@@ -64,26 +67,40 @@ func handleScan(r events.Request) (events.Response, error) {
 				fmt.Printf("failed parsing %s: %s", requestKeyPath, err)
 			}
 		}
+		//revive:disable-next-line:add-constant
 		stamp, err := strconv.ParseInt(string(stampBytes), 10, 64)
 		if err != nil {
 			stamp = 0
-			fmt.Printf("failed converting %s (%s): %s", requestKeyPath, stampBytes, err)
+			fmt.Printf(
+				"failed converting %s (%s): %s",
+				requestKeyPath,
+				stampBytes,
+				err,
+			)
 		}
 		last := time.Unix(stamp, 0)
 		expiry := last.Add(time.Duration(c.Threshold) * time.Minute)
 		now := time.Now()
 		if expiry.Before(now) {
-			resultBuffer[i] = fmt.Sprintf("[Problem] Expired heartbeat for %s: %s", c.Name, last)
+			resultBuffer[i] = fmt.Sprintf(
+				"[Problem] Expired heartbeat for %s: %s",
+				c.Name,
+				last,
+			)
 			msg := slack.WebhookMessage{
 				Text: resultBuffer[i],
 			}
 			err := slack.PostWebhook(config.SlackWebhook, &msg)
 			if err != nil {
 				fmt.Printf("%s", err)
-				return events.Fail(fmt.Sprintf("failed posting message"))
+				return events.Fail("failed posting message")
 			}
 		} else {
-			resultBuffer[i] = fmt.Sprintf("[Success] Fresh heartbeat for %s: %s", c.Name, last)
+			resultBuffer[i] = fmt.Sprintf(
+				"[Success] Fresh heartbeat for %s: %s",
+				c.Name,
+				last,
+			)
 		}
 	}
 

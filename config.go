@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/akerl/go-lambda/s3"
@@ -35,11 +36,12 @@ func loadConfig() (*configFile, error) {
 	cf.OnError = func(_ *s3.ConfigFile, err error) {
 		fmt.Println(err)
 	}
+	//revive:disable-next-line:add-constant
 	cf.Autoreload(60)
 
 	for _, ch := range c.Checks {
 		if ch.Name == "" {
-			return &c, fmt.Errorf("checks must have a name")
+			return &c, errors.New("checks must have a name")
 		}
 	}
 
