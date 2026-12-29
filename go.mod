@@ -3,7 +3,7 @@ module github.com/akerl/watchdog-lambda
 go 1.25
 
 require (
-	github.com/akerl/go-lambda v0.6.0
+	github.com/akerl/go-lambda v0.7.0
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.3
 	github.com/slack-go/slack v0.12.3
 )
