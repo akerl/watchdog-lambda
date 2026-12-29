@@ -4,7 +4,7 @@ package main
 import (
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -104,7 +104,7 @@ func handleScan(r events.Request) (events.Response, error) {
 		}
 	}
 
-	sort.Strings(resultBuffer)
+	slices.Sort(resultBuffer)
 	return events.Succeed(strings.Join(resultBuffer, "\n"))
 }
 
